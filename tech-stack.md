@@ -24,10 +24,10 @@
 ├─────────────────────────────────────────────────────────────────────┤
 │  Framework:     Next.js 14.x (App Router)                         │
 │  Runtime:       Node.js 20.x LTS                                  │
-│  Auth:          Supabase Auth (JWT-based)                         │
-│  Database:      Supabase PostgreSQL                               │
-│  Storage:       Supabase Storage (file uploads)                   │
-│  Edge Functions: Supabase Edge Functions (Deno)                   │
+│  Auth:          InsForge Auth (JWT-based)                         │
+│  Database:      InsForge PostgreSQL                              │
+│  Storage:       InsForge Storage (file uploads)                  │
+│  Edge Functions: InsForge Edge Functions (Deno)                  │
 │  AI:            Google Gemini API (gemini-2.0-flash)              │
 │  Validation:    Zod + Yup                                          │
 └─────────────────────────────────────────────────────────────────────┘
@@ -35,11 +35,11 @@
 ┌─────────────────────────────────────────────────────────────────────┐
 │                         DATABASE & SERVICES                        │
 ├─────────────────────────────────────────────────────────────────────┤
-│  Database:      Supabase PostgreSQL 15.x                          │
+│  Database:      InsForge PostgreSQL 15.x                          │
 │  ORM:           Kysely (type-safe SQL builder)                    │
-│  Auth Provider: Supabase Auth                                      │
-│  File Storage:  Supabase Storage                                   │
-│  Real-time:     Supabase Realtime                                  │
+│  Auth Provider: InsForge Auth                                      │
+│  File Storage:  InsForge Storage                                   │
+│  Real-time:     InsForge Realtime                                  │
 │  AI Provider:   Google Gemini 2.0 Flash                          │
 │  Maps:          OpenStreetMap / Mapbox (optional)                 │
 └─────────────────────────────────────────────────────────────────────┘
@@ -114,8 +114,7 @@
     "next": "14.1.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "@supabase/supabase-js": "^2.39.3",
-    "@supabase/ssr": "^0.1.0",
+    "@insforge/sdk": "^1.0.0",
     "@google/generative-ai": "^0.1.0",
     "zod": "^3.22.4",
     "kysely": "^0.27.2",
@@ -135,17 +134,17 @@
 
 ---
 
-## 4. Supabase Configuration
+## 4. InsForge Configuration
 
 ### 4.1 Environment Variables
 
 ```env
-# Supabase (Frontend)
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
+# InsForge (Frontend)
+VITE_INSFORGE_URL=https://your-project.insforge.com
+VITE_INSFORGE_ANON_KEY=your-anon-key
 
-# Supabase (Backend/Service Role - Keep Secret!)
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+# InsForge (Backend/Service Role - Keep Secret!)
+INSFORGE_SERVICE_ROLE_KEY=your-service-role-key
 
 # Google Gemini
 GEMINI_API_KEY=your-api-key
@@ -314,7 +313,7 @@ pnpm format
 | Next.js | `14.x` (major locked) |
 | TypeScript | `^5.3.3` (minor updates OK) |
 | Tailwind | `^3.4.x` |
-| Supabase | `^2.39.x` |
+| InsForge | `^1.0.x` |
 | Google Gemini | `latest` |
 | Dev Tools | Latest stable |
 

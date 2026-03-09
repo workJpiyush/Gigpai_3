@@ -10,7 +10,7 @@
 
 ```
 ┌──────────────────┐
-│   auth.users     │ (Managed by Supabase)
+│   auth.users     │ (Managed by InsForge)
 │  (id, email,     │
 │   password_hash) │
 └────────┬─────────┘
@@ -57,7 +57,7 @@
 ### 2.1 Authentication & Core
 
 ```sql
--- auth.users (Supabase Managed - DO NOT ALTER)
+-- auth.users (InsForge Managed - DO NOT ALTER)
 CREATE TABLE auth.users (
   id UUID NOT NULL PRIMARY KEY,
   instance_id UUID,
@@ -517,4 +517,4 @@ CREATE POLICY "Companies can edit own jobs" ON jobs
 **Version:** 1.0  
 **Last Updated:** March 2025  
 **Database Version:** PostgreSQL 14+
-**Supabase Version:** Latest
+**InsForge Version:** Latest

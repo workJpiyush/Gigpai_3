@@ -210,7 +210,7 @@ Culture Fit: Company values vs candidate preferences
 - ✅ 2FA support (future)
 
 **Backend Services Supported:**
-- **Supabase** (Primary): Auth, Database, Realtime, Storage
+- **InsForge** (Primary): Auth, Database, Realtime, Storage
 - **Firebase** (Alternative): Auth, Firestore, Cloud Storage
 - **Custom OAuth**: Integrable provider system
 
@@ -352,10 +352,10 @@ Content Moderation       ✗        ✗       ✓       ✓
 ### 7.1 External Services
 | Service | Purpose | Status |
 |---------|---------|--------|
-| Supabase | Auth, Database, Realtime | Required |
+| InsForge | Auth, Database, Realtime | Required |
 | Google Gemini API | Resume parsing, Skill evaluation | Required |
 | Mapbox/Leaflet | Interactive maps | Required |
-| AWS S3 / Supabase Storage | File storage | Required |
+| AWS S3 / InsForge Storage | File storage | Required |
 | SendGrid / AWS SES | Email delivery | Required |
 | Stripe (Future) | Payment processing | Optional |
 

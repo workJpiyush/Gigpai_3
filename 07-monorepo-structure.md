@@ -80,7 +80,7 @@ packages/web/
 │   │
 │   ├── services/            # API and external services
 │   │   ├── api.ts           # Axios instance
-│   │   ├── supabase.ts      # Supabase client
+│   │   ├── insforge.ts    # InsForge client
 │   │   ├── auth.service.ts
 │   │   ├── job.service.ts
 │   │   ├── candidate.service.ts
@@ -181,7 +181,7 @@ packages/api/
 │   └── middleware.ts        # Auth middleware
 │
 ├── lib/
-│   ├── supabase.ts          # Supabase client
+│   ├── insforge.ts          # InsForge client
 │   ├── redis.ts             # Redis client
 │   ├── gemini.ts            # Google Gemini client
 │   ├── email.ts             # Email service
@@ -367,7 +367,7 @@ web/
 
 api/
 ├── depends on: shared
-├── external: next, supabase, gemini, prisma
+├── external: next, insforge, gemini, prisma
 
 design-system/
 ├── depends on: none
@@ -379,7 +379,7 @@ shared/
 
 database/
 ├── depends on: none
-├── external: supabase-js, postgres
+├── external: insforge-js, postgres
 ```
 
 ---
@@ -514,7 +514,7 @@ Each package is deployed independently:
 
 - **web**: Vercel (frontend)
 - **api**: Vercel (serverless functions) or AWS Lambda
-- **database**: Supabase managed database
+- **database**: InsForge managed database
 
 ---
 

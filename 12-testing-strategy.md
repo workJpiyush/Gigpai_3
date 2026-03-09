@@ -145,21 +145,21 @@ describe('formatters', () => {
 ```typescript
 // packages/api/__tests__/services/auth.service.test.ts
 import { AuthService } from '../../services/auth.service';
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@insforge/sdk';
 
-vi.mock('@supabase/supabase-js');
+vi.mock('@insforge/sdk');
 
 describe('AuthService', () => {
   let authService: AuthService;
-  let mockSupabase: any;
+  let mockInsForge: any;
 
   beforeEach(() => {
-    mockSupabase = createClient();
-    authService = new AuthService(mockSupabase);
+    mockInsForge = createClient();
+    authService = new AuthService(mockInsForge);
   });
 
   it('should register user successfully', async () => {
-    mockSupabase.auth.signUp.mockResolvedValue({
+    mockInsForge.auth.signUp.mockResolvedValue({
       data: { user: { id: 'uuid', email: 'user@example.com' } },
       error: null
     });
@@ -174,7 +174,7 @@ describe('AuthService', () => {
   });
 
   it('should throw error on duplicate email', async () => {
-    mockSupabase.auth.signUp.mockResolvedValue({
+    mockInsForge.auth.signUp.mockResolvedValue({
       data: null,
       error: { message: 'User already exists' }
     });
@@ -241,11 +241,11 @@ describe('/api/auth/register', () => {
 ```typescript
 // packages/api/__tests__/integration/auth-flow.test.ts
 import request from 'supertest';
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@insforge/sdk';
 
-const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
+const insforge = createClient(
+  process.env.INSFORGE_URL!,
+  process.env.INSFORGE_SERVICE_ROLE_KEY!
 );
 
 describe('Auth Flow Integration', () => {
@@ -254,7 +254,7 @@ describe('Auth Flow Integration', () => {
 
   after(async () => {
     // Cleanup test user
-    await supabase.auth.admin.deleteUser(testUserId);
+    await insforge.auth.admin.deleteUser(testUserId);
   });
 
   it('should complete full registration and login flow', async () => {

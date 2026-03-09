@@ -487,13 +487,13 @@ CREATE POLICY "Service can insert logs"
 ```typescript
 // filepath: functions/auth/register.ts
 // PURPOSE: Handle user registration with validation
-// SECURITY: All validation happens server-side, password hashed by Supabase Auth
+// SECURITY: All validation happens server-side, password hashed by InsForge Auth
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from '@insforge/sdk'
 
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const insforgeUrl = Deno.env.get('INSFORGE_URL')!
+const insforgeServiceKey = Deno.env.get('INSFORGE_SERVICE_ROLE_KEY')!
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -523,10 +523,10 @@ serve(async (req) => {
       )
     }
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey)
+    const insforge = createClient(insforgeUrl, insforgeServiceKey)
     
-    // Create user via Supabase Auth
-    const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+    // Create user via InsForge Auth
+    const { data: authData, error: authError } = await insforge.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
@@ -541,7 +541,7 @@ serve(async (req) => {
     }
 
     // Create profile
-    const { error: profileError } = await supabase.from('profiles').insert({
+    const { error: profileError } = await insforge.from('profiles').insert({
       user_id: authData.user.id,
       full_name,
       role: role || 'candidate'
@@ -549,7 +549,7 @@ serve(async (req) => {
 
     if (profileError) {
       // Cleanup: delete user if profile creation fails
-      await supabase.auth.admin.deleteUser(authData.user.id)
+      await insforge.auth.admin.deleteUser(authData.user.id)
       return new Response(
         JSON.stringify({ error: 'Failed to create profile' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -579,10 +579,10 @@ serve(async (req) => {
 // SECURITY: File processed server-side, AI API key never exposed
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from '@insforge/sdk'
 
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const insforgeUrl = Deno.env.get('INSFORGE_URL')!
+const insforgeServiceKey = Deno.env.get('INSFORGE_SERVICE_ROLE_KEY')!
 const geminiApiKey = Deno.env.get('GEMINI_API_KEY')! // Stored as secret
 
 const corsHeaders = {
@@ -596,12 +596,12 @@ serve(async (req) => {
   }
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseServiceKey)
+    const insforge = createClient(insforgeUrl, insforgeServiceKey)
     
     // Verify authentication
     const authHeader = req.headers.get('Authorization')!
     const token = authHeader.replace('Bearer ', '')
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token)
+    const { data: { user }, error: authError } = await insforge.auth.getUser(token)
     
     if (authError || !user) {
       return new Response(
@@ -640,7 +640,7 @@ serve(async (req) => {
 
     // Upload to storage
     const fileName = `${user.id}/${Date.now()}-${file.name}`
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { data: uploadData, error: uploadError } = await insforge.storage
       .from('resumes')
       .upload(fileName, file)
 
@@ -652,7 +652,7 @@ serve(async (req) => {
     }
 
     // Get public URL
-    const { data: { publicUrl } } = supabase.storage
+    const { data: { publicUrl } } = insforge.storage
       .from('resumes')
       .getPublicUrl(fileName)
 
@@ -689,7 +689,7 @@ serve(async (req) => {
     const parsedData = JSON.parse(geminiData.candidates[0].content.parts[0].text)
 
     // Save to database
-    const { data: resume, error: dbError } = await supabase.from('resumes').insert({
+    const { data: resume, error: dbError } = await insforge.from('resumes').insert({
       user_id: user.id,
       file_url: publicUrl,
       file_name: file.name,
@@ -706,7 +706,7 @@ serve(async (req) => {
     }
 
     // Update profile with parsed data
-    await supabase.from('profiles').update({
+    await insforge.from('profiles').update({
       full_name: parsedData.name,
       profile_completeness: 50
     }).eq('user_id', user.id)
@@ -733,10 +733,10 @@ serve(async (req) => {
 // SECURITY: All AI calls done server-side
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from '@insforge/sdk'
 
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const insforgeUrl = Deno.env.get('INSFORGE_URL')!
+const insforgeServiceKey = Deno.env.get('INSFORGE_SERVICE_ROLE_KEY')!
 const geminiApiKey = Deno.env.get('GEMINI_API_KEY')!
 
 const corsHeaders = {
@@ -747,7 +747,7 @@ const corsHeaders = {
 // PURPOSE: Generate AI questions for skill evaluation
 
     // Create evaluation record
-    const { data: evaluation, error: dbError } = await supabase.from('skill_evaluations').insert({
+    const { data: evaluation, error: dbError } = await insforge.from('skill_evaluations').insert({
       user_id: user.id,
       questions_json: questions,
       status: 'in_progress'
@@ -781,10 +781,10 @@ const corsHeaders = {
 // SECURITY: AI scoring done server-side
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from '@insforge/sdk'
 
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const insforgeUrl = Deno.env.get('INSFORGE_URL')!
+const insforgeServiceKey = Deno.env.get('INSFORGE_SERVICE_ROLE_KEY')!
 const geminiApiKey = Deno.env.get('GEMINI_API_KEY')!
 
 const corsHeaders = {
@@ -798,12 +798,12 @@ serve(async (req) => {
   }
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseServiceKey)
+    const insforge = createClient(insforgeUrl, insforgeServiceKey)
     
     // Verify authentication
     const authHeader = req.headers.get('Authorization')!
     const token = authHeader.replace('Bearer ', '')
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token)
+    const { data: { user }, error: authError } = await insforge.auth.getUser(token)
     
     if (authError || !user) {
       return new Response(
@@ -815,7 +815,7 @@ serve(async (req) => {
     const { evaluation_id, answers } = await req.json()
 
     // Get evaluation
-    const { data: evaluation, error: evalError } = await supabase
+    const { data: evaluation, error: evalError } = await insforge
       .from('skill_evaluations')
       .select('*')
       .eq('id', evaluation_id)
@@ -865,7 +865,7 @@ serve(async (req) => {
     const skillScores = feedback.question_scores
 
     // Update evaluation
-    const { error: updateError } = await supabase
+    const { error: updateError } = await insforge
       .from('skill_evaluations')
       .update({
         answers_json: answers,
@@ -890,7 +890,7 @@ serve(async (req) => {
       .map((q: any) => q.skill_name)
     
     for (const skill of skills) {
-      await supabase
+      await insforge
         .from('skills')
         .upsert({
           user_id: user.id,
@@ -925,10 +925,10 @@ serve(async (req) => {
 // SECURITY: All scoring logic stays server-side
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from '@insforge/sdk'
 
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const insforgeUrl = Deno.env.get('INSFORGE_URL')!
+const insforgeServiceKey = Deno.env.get('INSFORGE_SERVICE_ROLE_KEY')!
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -954,12 +954,12 @@ serve(async (req) => {
   }
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseServiceKey)
+    const insforge = createClient(insforgeUrl, insforgeServiceKey)
     
     // Verify authentication (client or admin only)
     const authHeader = req.headers.get('Authorization')!
     const token = authHeader.replace('Bearer ', '')
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token)
+    const { data: { user }, error: authError } = await insforge.auth.getUser(token)
     
     if (authError || !user) {
       return new Response(
@@ -971,7 +971,7 @@ serve(async (req) => {
     const { job_id } = await req.json()
 
     // Get job details
-    const { data: job, error: jobError } = await supabase
+    const { data: job, error: jobError } = await insforge
       .from('jobs')
       .select('*, companies(*)')
       .eq('id', job_id)
@@ -985,7 +985,7 @@ serve(async (req) => {
     }
 
     // Get candidates with verified skills
-    const { data: candidates } = await supabase
+    const { data: candidates } = await insforge
       .from('profiles')
       .select('*, skills(*), skill_evaluations(*)')
       .eq('role', 'candidate')
@@ -1032,7 +1032,7 @@ serve(async (req) => {
       const overallScore = (skillScore * 0.4) + (experienceScore * 0.3) + (locationScore * 0.2) + (cultureScore * 0.1)
 
       // Create match record
-      const { data: match } = await supabase.from('matches').insert({
+      const { data: match } = await insforge.from('matches').insert({
         job_id: job.id,
         candidate_id: candidate.user_id,
         client_id: job.companies.owner_id,
@@ -1070,10 +1070,10 @@ serve(async (req) => {
 // SECURITY: Content moderation done server-side
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@insforge/sdk@1'
 
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const insforgeUrl = Deno.env.get('INSFORGE_URL')!
+const insforgeServiceKey = Deno.env.get('INSFORGE_SERVICE_ROLE_KEY')!
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -1086,12 +1086,12 @@ serve(async (req) => {
   }
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseServiceKey)
+    const insforge = createClient(insforgeUrl, insforgeServiceKey)
     
     // Verify authentication
     const authHeader = req.headers.get('Authorization')!
     const token = authHeader.replace('Bearer ', '')
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token)
+    const { data: { user }, error: authError } = await insforge.auth.getUser(token)
     
     if (authError || !user) {
       return new Response(
@@ -1132,7 +1132,7 @@ serve(async (req) => {
 
     // Upload to storage
     const fileName = `${user.id}/reels/${Date.now()}-${file.name}`
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { data: uploadData, error: uploadError } = await insforge.storage
       .from('reels')
       .upload(fileName, file)
 
@@ -1143,7 +1143,7 @@ serve(async (req) => {
       )
     }
 
-    const { data: { publicUrl } } = supabase.storage
+    const { data: { publicUrl } } = insforge.storage
       .from('reels')
       .getPublicUrl(fileName)
 
@@ -1151,7 +1151,7 @@ serve(async (req) => {
     const mediaType = file.type.startsWith('video') ? 'video' : 'image'
 
     // Save to database
-    const { data: reel, error: dbError } = await supabase.from('reels').insert({
+    const { data: reel, error: dbError } = await insforge.from('reels').insert({
       user_id: user.id,
       media_url: publicUrl,
       media_type: mediaType,
@@ -1187,10 +1187,10 @@ serve(async (req) => {
 // SECURITY: Only participants can send/read messages
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@insforge/sdk@1'
 
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const insforgeUrl = Deno.env.get('INSFORGE_URL')!
+const insforgeServiceKey = Deno.env.get('INSFORGE_SERVICE_ROLE_KEY')!
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -1203,12 +1203,12 @@ serve(async (req) => {
   }
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseServiceKey)
+    const insforge = createClient(insforgeUrl, insforgeServiceKey)
     
     // Verify authentication
     const authHeader = req.headers.get('Authorization')!
     const token = authHeader.replace('Bearer ', '')
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token)
+    const { data: { user }, error: authError } = await insforge.auth.getUser(token)
     
     if (authError || !user) {
       return new Response(
@@ -1235,7 +1235,7 @@ serve(async (req) => {
     }
 
     // Check if recipient exists
-    const { data: recipient, error: recipientError } = await supabase
+    const { data: recipient, error: recipientError } = await insforge
       .from('profiles')
       .select('id')
       .eq('user_id', recipient_id)
@@ -1249,7 +1249,7 @@ serve(async (req) => {
     }
 
     // Save message
-    const { data: message, error: dbError } = await supabase.from('messages').insert({
+    const { data: message, error: dbError } = await insforge.from('messages').insert({
       sender_id: user.id,
       recipient_id,
       content
@@ -1263,7 +1263,7 @@ serve(async (req) => {
     }
 
     // Log the action
-    await supabase.from('application_logs').insert({
+    await insforge.from('application_logs').insert({
       user_id: user.id,
       action: 'send_message',
       resource_type: 'message',
@@ -1414,7 +1414,7 @@ STRIPE_SECRET_KEY=sk_...          # For payments (if needed)
 
 | Feature | Frontend Action | Backend (Edge Function) | Database Table | Security |
 |---------|-----------------|------------------------|----------------|----------|
-| **Auth** | Call `auth/register`, `auth/login` | Handle all auth logic | `auth.users`, `profiles` | Supabase Auth |
+| **Auth** | Call `auth/register`, `auth/login` | Handle all auth logic | `auth.users`, `profiles` | InsForge Auth |
 | **Resume** | Upload file, get parsed data | `resume/upload` (AI parsing) | `resumes` | Owner-only RLS |
 | **Profile** | View/edit profile | `profile/update` | `profiles`, `skills` | RLS policies |
 | **Jobs** | View jobs, create job | `jobs/create`, `jobs/list` | `jobs`, `companies` | Public read, owner write |

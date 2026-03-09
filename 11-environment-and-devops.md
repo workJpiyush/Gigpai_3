@@ -10,21 +10,21 @@
 
 ### Development
 - **URL:** http://localhost:3000
-- **Database:** Supabase Dev Instance
+- **Database:** InsForge Dev Instance
 - **API:** http://localhost:3001
 - **Data:** Non-prod sample data
 - **Secrets:** Local .env file
 
 ### Staging
 - **URL:** https://staging.gigpai.com
-- **Database:** Supabase Staging (separate instance)
+- **Database:** InsForge Staging (separate instance)
 - **API:** https://api-staging.gigpai.com
 - **Data:** Production-like test data
 - **Secrets:** AWS Secrets Manager
 
 ### Production
 - **URL:** https://gigpai.com
-- **Database:** Supabase Production (high-availability)
+- **Database:** InsForge Production (high-availability)
 - **API:** https://api.gigpai.com
 - **Data:** Real production data
 - **Secrets:** AWS Secrets Manager + HSM (future)
@@ -36,9 +36,9 @@
 ### Frontend (.env.local)
 
 ```bash
-# Supabase
-VITE_SUPABASE_URL=https://[project-id].supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGc...
+# InsForge
+VITE_INSFORGE_URL=https://[project-id].insforge.cloud
+VITE_INSFORGE_ANON_KEY=eyJhbGc...
 
 # App Configuration
 VITE_APP_URL=http://localhost:3000
@@ -59,11 +59,11 @@ VITE_ENABLE_MESSAGING=true
 ### Backend (.env)
 
 ```bash
-# Supabase
-SUPABASE_URL=https://[project-id].supabase.co
-SUPABASE_ANON_KEY=eyJhbGc...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGc...
-SUPABASE_JWT_SECRET=super-secret-jwt-key
+# InsForge
+INSFORGE_URL=https://[project-id].insforge.cloud
+INSFORGE_ANON_KEY=eyJhbGc...
+INSFORGE_SERVICE_ROLE_KEY=eyJhbGc...
+INSFORGE_JWT_SECRET=super-secret-jwt-key
 
 # Google Gemini
 GEMINI_API_KEY=AIzaSyAchNNFU3-QjVlxqs4JQLPaYaz5HGXQszA
@@ -123,7 +123,7 @@ MATCHING_BATCH_SIZE=100
    ┌───────────────────────────┴──────────────────┐
    │                                               │
 ┌──▼──────────┐      ┌──────────────┐      ┌─────▼────┐
-│Supabase     │      │SendGrid      │      │Google Gemini    │
+│InsForge     │      │SendGrid      │      │Google Gemini    │
 │PostgreSQL   │      │Email API     │      │API       │
 │Realtime     │      │              │      │GPT-4     │
 │Storage      │      │              │      │          │
@@ -218,26 +218,13 @@ jobs:
 
 ## 5. Database Configuration
 
-### Supabase Setup
+### InsForge Setup
 
 ```bash
-# Install Supabase CLI
-npm install -g supabase
+# Install InsForge CLI (if available)
+# npm install -g insforge
 
-# Login
-supabase login
-
-# Create new project
-supabase projects create --name gigpai-prod
-
-# Run migrations
-supabase db push
-
-# Seed database
-supabase db seed
-
-# Backup
-supabase db pull > backup.sql
+# Or use the dashboard at https://dashboard.insforge.cloud
 ```
 
 ### RLS Policies Checklist
@@ -251,14 +238,14 @@ supabase db pull > backup.sql
 ### Backup & Recovery
 
 **Backup Strategy:**
-- Automatic daily backups via Supabase
+- Automatic daily backups via InsForge
 - Point-in-time recovery: 30 days
 - Manual backups before major releases
 
 **Recovery Procedure:**
 ```bash
 # Download backup
-supabase db pull > backup-$(date +%Y%m%d).sql
+insforge db pull > backup-$(date +%Y%m%d).sql
 
 # Restore from backup
 psql -h [db-host] -d [db-name] -U [user] < backup.sql
@@ -324,7 +311,7 @@ Vercel Dashboard:
 - Edge network performance
 - Function execution times
 
-Supabase Dashboard:
+InsForge Dashboard:
 - Database size
 - API usage
 - Auth metrics

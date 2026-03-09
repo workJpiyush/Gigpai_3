@@ -16,7 +16,7 @@
 └─ Dev environment setup
 
      PHASE 1: Auth & DB
-├─ Supabase setup
+├─ InsForge setup
 ├─ Auth API implementation
 ├─ JWT token management
 └─ RLS policies
@@ -118,7 +118,7 @@
 - ✓ Skill evaluation system
 - ✓ Notification system
 - ✓ Advanced filtering & search
-- ✓ Real-time features (Supabase Realtime)
+- ✓ Real-time features (InsForge Realtime)
 - ✓ Performance optimization
 
 **Metrics:**

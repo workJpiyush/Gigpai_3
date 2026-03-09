@@ -325,7 +325,7 @@ Total DevOps:            240 hours
 |------|--------|-----------|
 | AI parsing accuracy | High | Test with 100+ real resumes early; have fallback to manual |
 | Matching algorithm performance | High | Optimize queries early; use Redis caching |
-| Supabase scalability | Medium | Load testing at Month 2; monitor metrics |
+| InsForge scalability | Medium | Load testing at Month 2; monitor metrics |
 
 ### Medium Risk
 

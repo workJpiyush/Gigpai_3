@@ -8,7 +8,7 @@
 
 ## 1. Backend Service Abstraction Layer
 
-The backend is built with a flexible architecture that supports multiple backend service providers. You can easily swap between Supabase, Firebase, Custom OAuth, or any provider.
+The backend is built with a flexible architecture that supports multiple backend service providers. You can easily swap between InsForge, Firebase, Custom OAuth, or any provider.
 
 ### Abstraction Pattern
 
@@ -24,7 +24,7 @@ The backend is built with a flexible architecture that supports multiple backend
 └────────┬───────────────────────────────┬─────────────┘
          │                               │
     ┌────▼──────┐                  ┌────▼──────┐
-    │ Supabase  │                  │ Firebase  │
+    │ InsForge  │                  │ Firebase  │
     │ Adapter   │                  │ Adapter   │
     └────┬──────┘                  └────┬──────┘
          │                               │
@@ -170,22 +170,22 @@ export interface IRealtimeService {
 
 ---
 
-## 3. Supabase Adapter Implementation
+## 3. InsForge Adapter Implementation
 
-### Auth Adapter (Supabase)
+### Auth Adapter (InsForge)
 
 ```typescript
-// adapters/supabase/auth.adapter.ts
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+// adapters/insforge/auth.adapter.ts
+import { createClient, InsForgeClient } from '@insforge/sdk';
 import type { IAuthService, User } from '@/services';
 
-export class SupabaseAuthAdapter implements IAuthService {
-  private client: SupabaseClient;
+export class InsForgeAuthAdapter implements IAuthService {
+  private client: InsForgeClient;
 
   constructor() {
     this.client = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
+      process.env.INSFORGE_URL!,
+      process.env.INSFORGE_SERVICE_ROLE_KEY!
     );
   }
 
@@ -266,20 +266,20 @@ export class SupabaseAuthAdapter implements IAuthService {
 }
 ```
 
-### Database Adapter (Supabase)
+### Database Adapter (InsForge)
 
 ```typescript
-// adapters/supabase/database.adapter.ts
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+// adapters/insforge/database.adapter.ts
+import { createClient, InsForgeClient } from '@insforge/sdk';
 import type { IDatabaseService } from '@/services';
 
-export class SupabaseDatabaseAdapter implements IDatabaseService {
-  private client: SupabaseClient;
+export class InsForgeDatabaseAdapter implements IDatabaseService {
+  private client: InsForgeClient;
 
   constructor() {
     this.client = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
+      process.env.INSFORGE_URL!,
+      process.env.INSFORGE_SERVICE_ROLE_KEY!
     );
   }
 
@@ -341,20 +341,20 @@ export class SupabaseDatabaseAdapter implements IDatabaseService {
 }
 ```
 
-### Storage Adapter (Supabase)
+### Storage Adapter (InsForge)
 
 ```typescript
-// adapters/supabase/storage.adapter.ts
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+// adapters/insforge/storage.adapter.ts
+import { createClient, InsForgeClient } from '@insforge/sdk';
 import type { IStorageService } from '@/services';
 
-export class SupabaseStorageAdapter implements IStorageService {
-  private client: SupabaseClient;
+export class InsForgeStorageAdapter implements IStorageService {
+  private client: InsForgeClient;
 
   constructor() {
     this.client = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
+      process.env.INSFORGE_URL!,
+      process.env.INSFORGE_SERVICE_ROLE_KEY!
     );
   }
 
@@ -397,21 +397,21 @@ export class SupabaseStorageAdapter implements IStorageService {
 }
 ```
 
-### Realtime Adapter (Supabase)
+### Realtime Adapter (InsForge)
 
 ```typescript
-// adapters/supabase/realtime.adapter.ts
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+// adapters/insforge/realtime.adapter.ts
+import { createClient, InsForgeClient } from '@insforge/sdk';
 import type { IRealtimeService } from '@/services';
 
-export class SupabaseRealtimeAdapter implements IRealtimeService {
-  private client: SupabaseClient;
+export class InsForgeRealtimeAdapter implements IRealtimeService {
+  private client: InsForgeClient;
   private subscriptions: Map<string, any> = new Map();
 
   constructor() {
     this.client = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
+      process.env.INSFORGE_URL!,
+      process.env.INSFORGE_SERVICE_ROLE_KEY!
     );
   }
 
@@ -566,23 +566,23 @@ export class FirebaseDatabaseAdapter implements IDatabaseService {
 ```typescript
 // lib/services.factory.ts
 import type { IAuthService, IDatabaseService, IStorageService, IRealtimeService } from '@/services';
-import { SupabaseAuthAdapter } from '@/adapters/supabase/auth.adapter';
-import { SupabaseDatabaseAdapter } from '@/adapters/supabase/database.adapter';
+import { InsForgeAuthAdapter } from '@/adapters/insforge/auth.adapter';
+import { InsForgeDatabaseAdapter } from '@/adapters/insforge/database.adapter';
 import { FirebaseAuthAdapter } from '@/adapters/firebase/auth.adapter';
 import { FirebaseDatabaseAdapter } from '@/adapters/firebase/database.adapter';
 
-type BackendProvider = 'supabase' | 'firebase' | 'custom';
+type BackendProvider = 'insforge' | 'firebase' | 'custom';
 
 export class ServiceFactory {
-  private static provider: BackendProvider = (process.env.BACKEND_PROVIDER || 'supabase') as BackendProvider;
+  private static provider: BackendProvider = (process.env.BACKEND_PROVIDER || 'insforge') as BackendProvider;
 
   static createAuthService(): IAuthService {
     switch (this.provider) {
       case 'firebase':
         return new FirebaseAuthAdapter();
-      case 'supabase':
+      case 'insforge':
       default:
-        return new SupabaseAuthAdapter();
+        return new InsForgeAuthAdapter();
     }
   }
 
@@ -590,19 +590,19 @@ export class ServiceFactory {
     switch (this.provider) {
       case 'firebase':
         return new FirebaseDatabaseAdapter();
-      case 'supabase':
+      case 'insforge':
       default:
-        return new SupabaseDatabaseAdapter();
+        return new InsForgeDatabaseAdapter();
     }
   }
 
   static createStorageService(): IStorageService {
     switch (this.provider) {
-      case 'supabase':
-        return new SupabaseStorageAdapter();
+      case 'insforge':
+        return new InsForgeStorageAdapter();
       // Add Firebase storage adapter
       default:
-        return new SupabaseStorageAdapter();
+        return new InsForgeStorageAdapter();
     }
   }
 
@@ -625,13 +625,13 @@ export const storageService = ServiceFactory.createStorageService();
 
 ```bash
 # Backend Provider Selection
-BACKEND_PROVIDER=supabase  # Options: supabase, firebase, custom
+BACKEND_PROVIDER=insforge  # Options: insforge, firebase, custom
 
-# ===== SUPABASE CONFIGURATION =====
-SUPABASE_URL=https://[project-id].supabase.co
-SUPABASE_ANON_KEY=eyJhbGc...
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGc...
-SUPABASE_JWT_SECRET=super-secret-key
+# ===== INSFORGE CONFIGURATION =====
+INSFORGE_URL=https://[project-id].insforge.app
+INSFORGE_ANON_KEY=eyJhbGc...
+INSFORGE_SERVICE_ROLE_KEY=eyJhbGc...
+INSFORGE_JWT_SECRET=super-secret-key
 
 # ===== FIREBASE CONFIGURATION =====
 FIREBASE_API_KEY=AIzaSy...
@@ -740,7 +740,7 @@ export default async function handler(
 
 ## 8. Switching Backend Providers
 
-### To switch from Supabase to Firebase:
+### To switch from InsForge to Firebase:
 
 ```bash
 # 1. Update environment variable
@@ -762,4 +762,4 @@ npm run dev
 
 **Version:** 1.0  
 **Last Updated:** March 2025  
-**Supported Providers:** Supabase, Firebase, Custom
+**Supported Providers:** InsForge, Firebase, Custom

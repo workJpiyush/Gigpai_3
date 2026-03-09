@@ -398,7 +398,7 @@ export const useMapStore = create<MapState>((set) => ({
 
 ## 5. Database & API
 
-### 5.1 Supabase Queries
+### 5.1 InsForge Queries
 
 ```typescript
 // ✅ DO: Use proper query patterns with type safety
@@ -418,7 +418,7 @@ interface CandidateWithProfile {
  * @param candidateId - The candidate's unique identifier
  */
 async function getCandidateWithProfile(candidateId: string): Promise<CandidateWithProfile | null> {
-  const { data, error } = await supabase
+  const { data, error } = await insforge
     .from('profiles')
     .select(`
       id,
@@ -452,7 +452,7 @@ async function getCandidateWithProfile(candidateId: string): Promise<CandidateWi
 
 // ✅ DO: Use RPC for complex queries
 async function findMatchingJobs(candidateId: string, limit = 20) {
-  const { data, error } = await supabase
+  const { data, error } = await insforge
     .rpc('find_matching_jobs', {
       p_candidate_id: candidateId,
       p_limit: limit
@@ -470,7 +470,7 @@ async function findMatchingJobs(candidateId: string, limit = 20) {
 // app/api/candidates/[id]/route.ts
 
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/ssr'
+import { createClient } from '@insforge/sdk'
 import { z } from 'zod'
 
 // Validation schema

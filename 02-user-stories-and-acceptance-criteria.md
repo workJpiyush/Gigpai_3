@@ -299,7 +299,7 @@ This document defines user stories for Gigpai organized by feature area with det
 - [ ] Notifications alert user to new messages
 - [ ] Messages persist and load on return
 - [ ] User can delete messages
-- [ ] Real-time message delivery using Supabase Realtime
+- [ ] Real-time message delivery using InsForge Realtime
 
 **Definition of Done:**
 - Message encryption for sensitive data

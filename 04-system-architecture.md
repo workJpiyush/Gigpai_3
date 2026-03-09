@@ -26,7 +26,7 @@
                        │
 ┌──────────────────────▼───────────────────────────────────────┐
 │                    API GATEWAY / Authentication              │
-│              (Supabase Auth + RLS Policies)                  │
+│              (InsForge Auth + RLS Policies)                  │
 └──────────────────────┬───────────────────────────────────────┘
                        │
         ┌──────────────┼──────────────┐
@@ -100,22 +100,22 @@ Runtime & Framework
 └── TypeScript
 
 Authentication & Authorization
-├── Supabase Auth (JWT)
+├── InsForge Auth (JWT)
 ├── NextAuth.js (Session management - optional)
 └── RLS (Row Level Security)
 
 Database
-├── PostgreSQL (via Supabase)
+├── PostgreSQL (via InsForge)
 ├── Prisma ORM (Optional, for more control)
-└── Supabase Realtime (Real-time subscriptions)
+└── InsForge Realtime (Real-time subscriptions)
 
 Caching & Queue
 ├── Redis (Caching, rate limiting)
 ├── Bull (Job queue)
-└── Supabase Edge Functions (Serverless)
+└── InsForge Edge Functions (Serverless)
 
 File Storage
-├── Supabase Storage (S3-compatible)
+├── InsForge Storage (S3-compatible)
 ├── AWS S3 (Alternative)
 └── Signed URLs (Secure access)
 
@@ -127,7 +127,7 @@ External Services
 └── Twilio (SMS - Future)
 
 Monitoring & Logging
-├── Supabase Logs
+├── InsForge Logs
 ├── Sentry (Error tracking)
 ├── LogRocket (Session replay)
 └── DataDog (Infrastructure monitoring)
@@ -142,7 +142,7 @@ Hosting & Deployment
 └── Docker (Containerization)
 
 Database Hosting
-├── Supabase Managed PostgreSQL
+├── InsForge Managed PostgreSQL
 ├── AWS RDS (Alternative)
 └── Point-in-time recovery enabled
 
@@ -237,7 +237,7 @@ src/
 │
 ├── services/
 │   ├── api.ts                 (Axios instance)
-│   ├── supabase.ts            (Supabase client)
+│   ├── insforge.ts            (InsForge client)
 │   ├── auth.service.ts
 │   ├── job.service.ts
 │   ├── candidate.service.ts
@@ -324,7 +324,7 @@ pages/api/
 
 ```
 ┌─────────────────────┐
-│   auth.users        │ (Supabase)
+│   auth.users        │ (InsForge)
 │  (Managed)          │
 └──────────┬──────────┘
            │
@@ -348,7 +348,7 @@ pages/api/
 ### Core Tables
 
 ```sql
--- Authentication (Supabase managed)
+-- Authentication (InsForge managed)
 auth.users (id, email, encrypted_password, email_confirmed_at, ...)
 
 -- Profiles
@@ -533,7 +533,7 @@ Authentication Middleware (Check JWT)
     ↓
 Route Handler
     ↓
-Supabase Client (with RLS)
+InsForge Client (with RLS)
     ↓
 PostgreSQL Database
     ↓
@@ -549,7 +549,7 @@ Frontend
     │
     ├─→ POST /api/auth/login
     │       │
-    │       ├─→ Supabase.auth.signInWithPassword()
+    │       ├─→ InsForge.auth.signInWithPassword()
     │       │
     │       ├─→ Get JWT Token + Refresh Token
     │       │
@@ -563,7 +563,7 @@ Frontend
                     │
                     ├─→ Server validates JWT
                     │
-                    ├─→ Supabase enforces RLS policies
+                    ├─→ InsForge enforces RLS policies
                     │
                     └─→ Return authorized data
 ```
@@ -583,7 +583,7 @@ The architecture supports multiple backend providers:
 └────────┬──────────────────────┬──────────────┘
          │                      │
     ┌────▼─────┐           ┌────▼──────┐
-    │ Supabase │           │ Firebase  │
+    │ InsForge │           │ Firebase  │
     │ Adapter  │           │ Adapter   │
     └────┬─────┘           └────┬──────┘
          │                      │
@@ -628,18 +628,18 @@ Stripe (Future)
 ```
 Development
 ├── Vercel Preview Deployments (PR deployments)
-├── Development Database (Supabase)
+├── Development Database (InsForge)
 └── Staging API keys
 
 Staging
 ├── Vercel Staging Environment
-├── Staging Database (Supabase)
+├── Staging Database (InsForge)
 ├── Production-like Configuration
 └── Internal Testing
 
 Production
 ├── Vercel Production Domain
-├── Production Database (Supabase)
+├── Production Database (InsForge)
 ├── SSL/TLS Enabled
 ├── Backup Enabled (Daily)
 └── Monitoring & Alerts Enabled
@@ -685,7 +685,7 @@ Notify Team
 └────────────┬────────────────────┘
              │
 ┌────────────▼────────────────────┐
-│  Rate Limiting (Nginx/Supabase) │
+│  Rate Limiting (Nginx/InsForge) │
 └────────────┬────────────────────┘
              │
 ┌────────────▼────────────────────┐
